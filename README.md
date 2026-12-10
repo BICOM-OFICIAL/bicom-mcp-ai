@@ -67,6 +67,11 @@ El asistente busca los productos (`search_products`), te muestra el resumen y, *
 
 Si la cotización se crea pero falla la generación del PDF, puedes pedir el PDF de nuevo con `get_quote_pdf`.
 
+Para saber en qué quedó una cotización:
+
+- `get_quote_status` dice si está pendiente, aceptada, rechazada, vencida o facturada y, si se facturó, en qué factura o boleta se convirtió.
+- `list_quotes` lista cotizaciones por RUT del cliente, estado y fechas. Con `status: abierta` muestra las que siguen vigentes sin facturar ni rechazar: lo que quedó pendiente con un cliente.
+
 ### 🔗 Links de pago
 
 Para las empresas que tienen habilitado el pago con Ionix (Webpay o Fintoc). El asistente te muestra el monto y el cliente y, **solo cuando confirmas**, crea el link (`create_payment_link`) y te entrega la URL para enviársela al cliente.
