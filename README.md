@@ -34,7 +34,7 @@ Eso es lo que recibirás en Claude Desktop al conectar el MCP. Sigue leyendo par
 
 ## Qué puedes preguntar
 
-14 herramientas conectadas a la base de datos de tu empresa en BICOM:
+17 herramientas conectadas a la base de datos de tu empresa en BICOM:
 
 | Categoría | Ejemplos |
 |---|---|
@@ -45,6 +45,7 @@ Eso es lo que recibirás en Claude Desktop al conectar el MCP. Sigue leyendo par
 | 📦 **Stock** | "¿Cuánto stock hay del 11360 en cada bodega?", "¿Qué productos están por agotarse?" |
 | 🛒 **Compras** | "¿Cuánto gasté en compras este año?", "Compara compras vs ventas del mes" |
 | 🧾 **Cotizaciones** | "Cotiza 10 cajas de guantes nitrilo y 5 alcohol gel a Acme SpA, RUT 76.123.456-7, con 10% de descuento en los guantes" |
+| 🔗 **Links de pago** | "Genera un link de pago de $25.000 para Juan Pérez por el pedido 123", "¿Ya pagaron ese link?", "¿Qué links siguen pendientes?" |
 
 **Períodos disponibles**: hoy, ayer, esta semana, este mes, mes pasado, trimestre actual, año actual, o un rango libre de fechas de hasta un año (por ejemplo, "los últimos 90 días"). Los resúmenes traen comparativo automático contra el período anterior. Las ventas se informan netas de notas de crédito.
 
@@ -65,6 +66,15 @@ El asistente busca los productos (`search_products`), te muestra el resumen y, *
 ```
 
 Si la cotización se crea pero falla la generación del PDF, puedes pedir el PDF de nuevo con `get_quote_pdf`.
+
+### 🔗 Links de pago
+
+Para las empresas que tienen habilitado el pago con Ionix (Webpay o Fintoc). El asistente te muestra el monto y el cliente y, **solo cuando confirmas**, crea el link (`create_payment_link`) y te entrega la URL para enviársela al cliente.
+
+- El link es solo el cobro: no crea una venta ni un documento.
+- Monto entre $1.000 y $30.000.000. Puedes fijar el medio (Webpay o Fintoc) o dejar que el cliente elija.
+- Si no das el email del cliente, se usa el email de contacto de la empresa.
+- `get_payment_link` dice si ya se pagó (con el medio, el código de autorización y la fecha) y `list_payment_links` lista los links por estado o por tu referencia.
 
 ---
 
@@ -156,7 +166,7 @@ Si ya existe con otros MCPs configurados, agrega únicamente la entrada `"bicom"
 
 **Cierra Claude completamente** (clic derecho sobre el ícono → Quit, no solo minimizar). Vuelve a abrirlo.
 
-Al volver a abrirse, verás un ícono de herramientas en la barra de input. Al hacer clic debería aparecer **bicom** con sus 14 herramientas listadas.
+Al volver a abrirse, verás un ícono de herramientas en la barra de input. Al hacer clic debería aparecer **bicom** con sus 17 herramientas listadas.
 
 ### Paso 6 — Probar
 
@@ -247,7 +257,7 @@ Envía el contenido al administrador de BICOM o abre un issue en este repositori
 ## 🛡️ Seguridad
 
 - El `BICOM_API_TOKEN` se almacena **en texto plano** en `claude_desktop_config.json`. Trata ese archivo como una contraseña.
-- El MCP **solo lee datos** de tu empresa, con una excepción: `create_quote` crea cotizaciones (y el cliente, si su RUT no existe). Claude Desktop te pide aprobar cada uso de la herramienta. No puede modificar ni eliminar nada.
+- El MCP **solo lee datos** de tu empresa, con dos excepciones: `create_quote` crea cotizaciones (y el cliente, si su RUT no existe) y `create_payment_link` crea links de pago. Claude Desktop te pide aprobar cada uso de la herramienta. No puede modificar ni eliminar nada.
 - Cada token está **scopeado a tu empresa**: nunca podrás ver datos de otra empresa con tu token, ni viceversa.
 - Toda la comunicación con `bicomrest.bicomstore.cl` se realiza por **HTTPS**.
 

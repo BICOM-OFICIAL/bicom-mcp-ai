@@ -12,7 +12,8 @@ import { randomUUID } from "node:crypto";
 import { ApiError } from "./errors.js";
 
 const TIMEOUT_MS = 10_000;
-// Crear una cotizacion incluye la tx + la generacion del PDF upstream.
+// Crear una cotizacion incluye la tx + la generacion del PDF upstream; crear un
+// link de pago espera a Ionix (hasta 15 s, mas el registro del webhook).
 const WRITE_TIMEOUT_MS = 60_000;
 
 interface ApiErrorBody {
@@ -48,6 +49,12 @@ export class BicomApiClient {
   async getBinary(path: string): Promise<BinaryResponse> {
     const res = await this.request("GET", path, { timeoutMs: WRITE_TIMEOUT_MS });
     return { headers: res.headers, bytes: new Uint8Array(await res.arrayBuffer()) };
+  }
+
+  /** POST a JSON body and return the JSON response typed as `T`. */
+  async post<T>(path: string, body: unknown): Promise<T> {
+    const res = await this.request("POST", path, { body, timeoutMs: WRITE_TIMEOUT_MS });
+    return (await res.json()) as T;
   }
 
   /** POST a JSON body and return the raw bytes (PDFs) plus response headers. */
@@ -136,8 +143,8 @@ async function toApiError(res: Response, url: URL): Promise<ApiError> {
       403,
     );
   }
-  // 400 (validaciones de cotizaciones), 409 (idempotencia), 422 y 502 (PDF
-  // upstream) traen un body {"error":{"code","message"}} con el detalle.
+  // 400 (validaciones de cotizaciones), 409 (idempotencia, Ionix no
+  // habilitado), 422 y 502 (PDF upstream, Ionix) traen un body {"error":{"code","message"}} con el detalle.
   if ([400, 409, 422, 502].includes(res.status)) {
     const body = (await safeJson(res)) as ApiErrorBody;
     const code = body?.error?.code ?? "VALIDATION_ERROR";

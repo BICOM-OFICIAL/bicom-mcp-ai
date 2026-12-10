@@ -40,6 +40,24 @@ export async function safeRender(produceText: () => Promise<string>): Promise<To
             "_Esta empresa aun no tiene el cierre mensual de stock. get_product_stock y search_products siguen funcionando._",
           );
           break;
+        case "IONIX_NOT_ENABLED":
+          lines.push("");
+          lines.push(
+            "_Esta empresa no tiene habilitados los links de pago (Ionix). Para activarlos hay que pedirlo a soporte BICOM._",
+          );
+          break;
+        case "MISSING_EMAIL":
+          lines.push("");
+          lines.push(
+            "_Pide al usuario el email del cliente y vuelve a llamar create_payment_link con customer_email._",
+          );
+          break;
+        case "IONIX_ERROR":
+          lines.push("");
+          lines.push(
+            "_No se genero ningun link para enviar. Revisa los datos (monto, nombre del cliente) y reintenta._",
+          );
+          break;
         case "TIMEOUT":
         case "SERVICE_UNAVAILABLE":
           lines.push("");

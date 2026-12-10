@@ -1,6 +1,6 @@
 // Tools registry — registra los tools del MCP en el server: 9 de stats
 // (solo lectura) + 5 de productos y cotizaciones (busqueda, stock por bodega, opciones,
-// crear, PDF).
+// crear, PDF) + 3 de links de pago (crear, estado, listar).
 //
 // Spec ref: sdd/bicom-mcp-v1/spec R5-R12.
 
@@ -13,6 +13,7 @@ import { registerCreateQuote } from "./create-quote.js";
 import { registerGetQuotePdf } from "./get-quote-pdf.js";
 import { registerLowStockProducts } from "./low-stock-products.js";
 import { registerOverdueCustomers } from "./overdue-customers.js";
+import { registerPaymentLinks } from "./payment-links.js";
 import { registerProductStock } from "./product-stock.js";
 import { registerPurchasesSummary } from "./purchases-summary.js";
 import { registerQuoteOptions } from "./quote-options.js";
@@ -39,4 +40,6 @@ export function registerAllTools(server: McpServer, api: BicomApiClient, config:
   registerQuoteOptions(server, api);
   registerCreateQuote(server, api, config);
   registerGetQuotePdf(server, api, config);
+
+  registerPaymentLinks(server, api);
 }
