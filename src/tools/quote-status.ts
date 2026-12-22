@@ -1,6 +1,7 @@
 // MCP tools de estado de cotizaciones:
 //   get_quote_status -> GET /api/quotes/:id
 //   list_quotes      -> GET /api/quotes
+//   confirm_quote_payment -> POST /api/quotes/:id/ionix-payment
 //
 // Dicen si una cotizacion sigue abierta, se rechazo, vencio o se convirtio en
 // venta (y en cual). El estado lo fija el ERP: Facturada cuando se convirtio en
@@ -15,7 +16,11 @@ import type {
   QuoteStatusResponse,
   QuoteStatusView,
 } from "../schemas/quote-status.js";
-import { getQuoteStatusInput, listQuotesInput } from "../schemas/quote-status.js";
+import {
+  confirmQuotePaymentInput,
+  getQuoteStatusInput,
+  listQuotesInput,
+} from "../schemas/quote-status.js";
 import { safeRender } from "./_helpers.js";
 
 const PATH = "/api/quotes";
@@ -43,6 +48,19 @@ export function registerQuoteStatus(server: McpServer, api: BicomApiClient): voi
       safeRender(async () =>
         renderQuote((await api.get<QuoteStatusResponse>(`${PATH}/${quote_id}`)).data),
       ),
+  );
+
+  server.tool(
+    "confirm_quote_payment",
+    "Marca como Aceptada una cotizacion que se pago con un link de pago y le deja una nota con el pago. MODIFICA LA COTIZACION: antes de llamarlo, muestra al usuario la cotizacion y el link, y pide confirmacion explicita. BICOM revisa que el link este pagado y que el monto sea el total de la cotizacion. No la factura, y no cambia las que ya estan facturadas o rechazadas.",
+    confirmQuotePaymentInput,
+    async ({ quote_id, payment_link_id }) =>
+      safeRender(async () => {
+        const res = await api.post<QuoteStatusResponse>(`${PATH}/${quote_id}/ionix-payment`, {
+          payment_link_id,
+        });
+        return `${renderQuote(res.data)}\n\n_Pago del link ${payment_link_id} registrado en la cotizacion. Falta facturarla en BICOM._`;
+      }),
   );
 
   server.tool(

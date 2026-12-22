@@ -54,6 +54,21 @@ beforeAll(async () => {
       res.end(JSON.stringify(payload));
     };
     if (url.pathname === "/api/quotes/4567") return reply(200, { data: INVOICED });
+    if (req.method === "POST" && url.pathname === "/api/quotes/4568/ionix-payment") {
+      let raw = "";
+      req.on("data", (c) => {
+        raw += c;
+      });
+      req.on("end", () => {
+        if (!req.headers["idempotency-key"] || JSON.parse(raw).payment_link_id !== 42) {
+          return reply(409, {
+            error: { code: "PAYMENT_NOT_PAID", message: "El link de pago no esta pagado" },
+          });
+        }
+        reply(200, { data: { ...EXPIRED, id: 4568, status: "Aceptada", expired: false } });
+      });
+      return;
+    }
     if (url.pathname === "/api/quotes/1") {
       return reply(404, {
         error: { code: "QUOTE_NOT_FOUND", message: "quote_id=1 no encontrado en el tenant" },
@@ -103,6 +118,25 @@ describe("get_quote_status", () => {
   it("reports a missing quote", async () => {
     const { text } = await callRaw("get_quote_status", { quote_id: 1 });
     expect(text).toContain("NOT_FOUND");
+  });
+});
+
+describe("confirm_quote_payment", () => {
+  it("accepts the quote with the paid link", async () => {
+    const { isError, text } = await callRaw("confirm_quote_payment", {
+      quote_id: 4568,
+      payment_link_id: 42,
+    });
+    expect(isError).toBeFalsy();
+    expect(seen[0].pathname).toBe("/api/quotes/4568/ionix-payment");
+    expect(text).toContain("Aceptada");
+    expect(text).toContain("Falta facturarla");
+  });
+
+  it("reports why the quote was not changed", async () => {
+    const { text } = await callRaw("confirm_quote_payment", { quote_id: 4568, payment_link_id: 7 });
+    expect(text).toContain("PAYMENT_NOT_PAID");
+    expect(text).not.toContain("Aceptada");
   });
 });
 

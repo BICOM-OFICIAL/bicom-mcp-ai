@@ -3,6 +3,7 @@
 // Endpoints:
 //   GET /api/quotes/:id -> estado de una cotizacion y la venta en que se convirtio
 //   GET /api/quotes     -> listado con filtros (cliente, estado, fechas)
+//   POST /api/quotes/:id/ionix-payment -> la deja Aceptada con el pago de un link
 //
 // El estado sigue la regla del ERP: si la cotizacion ya se facturo
 // (consolidate = 1) es "Facturada"; si no, el estado que el usuario fijo a mano.
@@ -57,6 +58,15 @@ export const QUOTE_STATUS_FILTERS = [
 
 export const getQuoteStatusInput = {
   quote_id: z.number().int().positive().describe("Id interno de la cotizacion (no el folio)."),
+};
+
+export const confirmQuotePaymentInput = {
+  quote_id: z.number().int().positive().describe("Id interno de la cotizacion (no el folio)."),
+  payment_link_id: z
+    .number()
+    .int()
+    .positive()
+    .describe("Id del link de pago ya pagado (ver get_payment_link o list_payment_links)."),
 };
 
 export const listQuotesInput = {

@@ -34,7 +34,7 @@ Eso es lo que recibirás en Claude Desktop al conectar el MCP. Sigue leyendo par
 
 ## Qué puedes preguntar
 
-21 herramientas conectadas a la base de datos de tu empresa en BICOM:
+22 herramientas conectadas a la base de datos de tu empresa en BICOM:
 
 | Categoría | Ejemplos |
 |---|---|
@@ -72,6 +72,7 @@ Para saber en qué quedó una cotización:
 
 - `get_quote_status` dice si está pendiente, aceptada, rechazada, vencida o facturada y, si se facturó, en qué factura o boleta se convirtió.
 - `list_quotes` lista cotizaciones por RUT del cliente, estado y fechas. Con `status: abierta` muestra las que siguen vigentes sin facturar ni rechazar: lo que quedó pendiente con un cliente.
+- `confirm_quote_payment` deja como Aceptada una cotización que se pagó con un link de pago, con una nota del pago. Te pide confirmación antes y no la factura.
 
 ### 🔗 Links de pago
 
@@ -172,7 +173,7 @@ Si ya existe con otros MCPs configurados, agrega únicamente la entrada `"bicom"
 
 **Cierra Claude completamente** (clic derecho sobre el ícono → Quit, no solo minimizar). Vuelve a abrirlo.
 
-Al volver a abrirse, verás un ícono de herramientas en la barra de input. Al hacer clic debería aparecer **bicom** con sus 21 herramientas listadas.
+Al volver a abrirse, verás un ícono de herramientas en la barra de input. Al hacer clic debería aparecer **bicom** con sus 22 herramientas listadas.
 
 ### Paso 6 — Probar
 
